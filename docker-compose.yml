@@ -1,8 +1,10 @@
 services:
   open-webui:
     image: ghcr.io/open-webui/open-webui:main
-    ports:
-      - "3000:8080"
+    mem_limit: 1g
+    cpus: 0.5
+    expose:
+      - 8080
     extra_hosts:
       - "host.docker.internal:host-gateway"
     volumes:
@@ -11,8 +13,10 @@ services:
 
   text-to-sql-tool:
     build: .
-    ports:
-      - "8081:8081"
+    mem_limit: 256m
+    cpus: 0.5
+    expose:
+      - 8081
     environment:
       PORT: 8081
       PUBLIC_BASE_URL: ${PUBLIC_BASE_URL:-http://localhost:8081}
@@ -28,6 +32,16 @@ services:
       SCHEMA_CACHE_TTL_MS: ${SCHEMA_CACHE_TTL_MS:-60000}
     extra_hosts:
       - "host.docker.internal:host-gateway"
+    restart: unless-stopped
+
+  nginx:
+    image: nginx:alpine
+    mem_limit: 256m
+    cpus: 0.5
+    ports:
+      - "3003:80"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
     restart: unless-stopped
 
 volumes:
