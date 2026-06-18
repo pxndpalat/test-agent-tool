@@ -1,0 +1,34 @@
+services:
+  open-webui:
+    image: ghcr.io/open-webui/open-webui:main
+    ports:
+      - "3000:8080"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - open-webui:/app/backend/data
+    restart: always
+
+  text-to-sql-tool:
+    build: .
+    ports:
+      - "8081:8081"
+    environment:
+      PORT: 8081
+      PUBLIC_BASE_URL: ${PUBLIC_BASE_URL:-http://localhost:8081}
+      TEXT_TO_SQL_API_KEY: ${TEXT_TO_SQL_API_KEY:-}
+      LLM_BASE_URL: ${LLM_BASE_URL:-https://openrouter.ai/api/v1}
+      LLM_API_KEY: ${LLM_API_KEY:-}
+      LLM_MODEL: ${LLM_MODEL:-openai/gpt-4o-mini}
+      OPENROUTER_HTTP_REFERER: ${OPENROUTER_HTTP_REFERER:-http://localhost:3000}
+      OPENROUTER_APP_TITLE: ${OPENROUTER_APP_TITLE:-Open WebUI Text-to-SQL Tool}
+      DATABASE_URL: ${DATABASE_URL:-}
+      DB_DIALECT: ${DB_DIALECT:-mysql}
+      DB_SCHEMAS: ${DB_SCHEMAS:-}
+      SCHEMA_CACHE_TTL_MS: ${SCHEMA_CACHE_TTL_MS:-60000}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    restart: unless-stopped
+
+volumes:
+  open-webui:
